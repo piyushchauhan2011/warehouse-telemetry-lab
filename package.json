@@ -1,0 +1,30 @@
+{
+  "name": "warehouse-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "check:test": "tsc -p test",
+    "test": "node --test test/inventory.test.ts",
+    "build": "npm run check && vite build",
+    "maps:inject": "sentry-cli sourcemaps inject dist",
+    "maps:upload": "bash scripts/upload-maps.sh"
+  },
+  "dependencies": {
+    "@sentry/react": "10.78.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@sentry/cli": "2.58.6",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

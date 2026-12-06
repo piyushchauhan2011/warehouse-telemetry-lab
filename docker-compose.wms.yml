@@ -1,0 +1,7 @@
+name: wms-lab
+services:
+  web:
+    image: wms-lab:local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:${WMS_PORT:-8081}:80"

@@ -1,0 +1,11 @@
+.env*
+**/.env*
+.sentryclirc
+**/.sentryclirc
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+**/.git
+docs
