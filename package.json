@@ -8,10 +8,11 @@
     "dev": "vite --host 127.0.0.1",
     "check": "tsc --noEmit",
     "check:test": "tsc -p test",
-    "test": "node --test test/inventory.test.ts",
+    "test": "node --test test/inventory.test.ts test/stock-audit.test.mjs test/alert-inbox.test.mjs",
     "build": "npm run check && vite build",
     "maps:inject": "sentry-cli sourcemaps inject dist",
-    "maps:upload": "bash scripts/upload-maps.sh"
+    "maps:upload": "bash scripts/upload-maps.sh",
+    "lab:stock-audit": "node --env-file-if-exists=.env scripts/stock-audit.mjs"
   },
   "dependencies": {
     "@sentry/react": "10.78.0",

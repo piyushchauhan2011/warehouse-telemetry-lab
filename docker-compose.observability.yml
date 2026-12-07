@@ -1,0 +1,13 @@
+# Opt in only on a trusted local lab, never a shared or public installation.
+services:
+  server:
+    environment:
+      RUSTRAK_ALERTS_ALLOW_PRIVATE_NETWORKS: 'on'
+  web:
+    extends: { file: docker-compose.wms.yml, service: web }
+  alert-inbox:
+    image: node:24-bookworm-slim
+    user: node
+    volumes:
+      - ./scripts/alert-inbox.mjs:/lab/alert-inbox.mjs:ro
+    command: [node, /lab/alert-inbox.mjs]

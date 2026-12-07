@@ -12,7 +12,9 @@ export function initTelemetry() {
     environment,
     release,
     enableLogs: true,
-    integrations: (defaults) => defaults.map((integration) => {
+    tracesSampleRate: 1,
+    tracePropagationTargets: [],
+    integrations: (defaults) => defaults.map((integration): typeof integration => {
       const { processEvent } = integration;
       if (integration.name !== 'Dedupe' || !processEvent) return integration;
       return {
@@ -23,7 +25,7 @@ export function initTelemetry() {
           return processEvent.call(integration, event, hint, client);
         },
       };
-    }),
+    }).concat(Sentry.browserTracingIntegration({ instrumentNavigation: false })),
     sendDefaultPii: false,
     beforeBreadcrumb: (breadcrumb) => breadcrumb.category?.startsWith('wms.') ? breadcrumb : null,
   });

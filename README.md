@@ -24,11 +24,15 @@ Open the URL Vite prints. An empty DSN is fine: the UI and intentional failures 
 3. Copy the public DSN from the project's **Settings → SDK** into `VITE_RUSTRAK_DSN` in `.env`. Check **Settings → Data → Products → Logs** is enabled. Restart Vite; the header should now show **Telemetry configured**.
 4. Click **Send test log**, **Handled dispatch error**, and **Flush telemetry**. Look for `Warehouse lab checkpoint` in **Logs** and `WMS dispatch service unavailable` in **Issues**. Flush indicates the browser queue drained; refresh the dashboard if processing is still underway.
 
-The DSN is for browser ingestion. A separate, short-lived API token is needed only to upload and list private source maps. Do not commit either local credentials or private artifacts. `.env` is ignored; [`.env.example`](.env.example) contains no credentials.
+The public DSN is for browser ingestion and the workshop's stock audit check-ins. A separate, short-lived API token is needed only to upload and list private source maps. Do not commit either local credentials or private artifacts. `.env` is ignored; [`.env.example`](.env.example) contains no credentials.
 
 ### Try the minified production build
 
 Follow the [Docker and source-map walkthrough](docs/runbook.md#build-upload-and-serve-production). It builds once, uploads the exact artifacts with [`scripts/upload-maps.sh`](scripts/upload-maps.sh), verifies both artifact types by debug ID, and then serves the same JavaScript on [127.0.0.1:8081](http://127.0.0.1:8081/). Nginx never serves the `.map` files. Use production to compare stack traces and capture counts; dev React can report errors differently.
+
+### Run the observability workshop
+
+Follow the [observability guide](docs/observability.md) to compare browser Web Vitals, inspect inventory Logs and Metrics, check in an independent stock audit, and practice Uptime and Alerts with an opt-in private Docker inbox.
 
 ## What a real lab run looked like
 
@@ -59,5 +63,7 @@ The throw is deliberate. In a real incident, use the frame and breadcrumbs to fi
 | `src/`, `test/` | React app, telemetry exercises, and inventory tests |
 | `docker-compose.yml` | Rustrak server with persistent data |
 | `docker-compose.wms.yml` | Independent WMS web service |
+| `docker-compose.observability.yml` | Opt-in shared network and private alert inbox |
 | `Dockerfile`, `Dockerfile.runtime` | Private artifact build and public Nginx image |
 | `docs/runbook.md` | Setup, upload verification, debugging, and cleanup |
+| `docs/observability.md` | Web Vitals, Logs, Metrics, Crons, Uptime, and Alerts workshop |

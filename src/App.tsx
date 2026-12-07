@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react';
 import { useState } from 'react';
 import { FaultLab } from './FaultLab';
 import { stockAfter, type InventoryAction } from './inventory';
+import { ObservabilityLab } from './ObservabilityLab';
 import { environment, release, setDemoOperator, telemetryConfigured } from './telemetry';
 
 const seed = [{ sku: 'SKU-100', name: 'Packing tape', stock: 12 }];
@@ -17,13 +18,15 @@ export function App() {
   const [quantity, setQuantity] = useState('');
   const [result, setResult] = useState<{ text: string; invalid: boolean }>();
   const [operator, setOperator] = useState(false);
+  const selectedRow = rows.find((item) => item.sku === sku)!;
 
   function updateStock(action: InventoryAction) {
-    const row = rows.find((item) => item.sku === sku)!;
+    const row = selectedRow;
     const next = stockAfter(action, row.stock, quantity);
     if (!next.ok) {
       if (telemetryConfigured && next.reason === 'insufficient-stock') {
-        Sentry.logger.warn('Insufficient stock', { sku, quantity: Number(quantity) });
+        Sentry.logger.warn('Insufficient stock', { action, sku, quantity: Number(quantity), stock_available: row.stock });
+        Sentry.metrics.count('wms.inventory.insufficient_stock', 1, { attributes: { sku } });
       }
       setResult({ text: messages[next.reason], invalid: true });
       return;
@@ -32,6 +35,8 @@ export function App() {
       const data = { action, sku, quantity: next.quantity };
       Sentry.addBreadcrumb({ category: 'wms.inventory', level: 'info', data });
       Sentry.logger.info('Inventory updated', { ...data, stock_after: next.stock });
+      Sentry.metrics.count('wms.inventory.movements', 1, { attributes: { action, sku } });
+      Sentry.metrics.gauge('wms.inventory.on_hand', next.stock, { attributes: { sku } });
     }
     setRows(rows.map((item) => item === row ? { ...item, stock: next.stock } : item));
     setResult({ text: `${action === 'receive' ? 'Received' : 'Picked'} ${next.quantity} of ${sku}.`, invalid: false });
@@ -78,6 +83,7 @@ export function App() {
         </section>
         <FaultLab />
       </div>
+      <ObservabilityLab sku={selectedRow.sku} stock={selectedRow.stock} />
     </main>
   );
 }
